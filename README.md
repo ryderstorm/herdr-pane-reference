@@ -17,7 +17,7 @@ Here is the Herdr Desktop pane for reference: p123 (terminal: t3)
 Use Herdr Desktop with its default local core and `wl-copy` (Wayland) or `xclip` (X11). Review the code first: mods run with your user permissions. From this checkout, run the following once. It refuses to replace an existing install.
 
 ```sh
-app=${HERDR_APP_HOME:-$HOME/.config/herdr-app}
+app="${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}"
 mkdir -p "$app/mods" && mkdir "$app/mods/pane-reference" &&
   cp mods/pane-reference/mod.json "$app/mods/pane-reference/" &&
   cp mods/pane-reference/*.js "$app/mods/pane-reference/"
