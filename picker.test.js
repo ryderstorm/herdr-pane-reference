@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {boxes, move, format} from './mods/pane-reference/picker.js';
+const leaf=id=>({id,type:'block',content:{terminal:'t'+id}});
+const col=(a,b)=>({type:'column',children:[leaf(a),leaf(b)]});
+const grid=boxes({type:'row',children:[col('a','b'),col('c','d')]});
+for(const [from,key,to] of [['b','right','d'],['d','up','c'],['c','left','a'],['a','down','b'],['b','left','b']]) assert.equal(move(grid,from,key),to);
+const uneven=boxes({type:'row',children:[{...leaf('a'),size:{weight:.7}},{...col('b','c'),size:{weight:.3}}]});
+assert.equal(uneven[0].w,.7);assert.equal(move(uneven,'c','left'),'a');
+assert.equal(format('{pane} ({terminal})',grid[3]),'d (td)');
+console.log('navigation, edge, split weights and template passed');
