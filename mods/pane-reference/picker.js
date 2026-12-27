@@ -15,13 +15,15 @@ export function boxes(node,x=0,y=0,w=1,h=1) {
 export function move(items,id,key) {
   const a=items.find(b=>b.pane===id);
   const [u,v,w,h]=['left','right'].includes(key)?['x','y','w','h']:['y','x','h','w'];
-  let best=Infinity, target=id;
+  let nearest=Infinity, best=Infinity, target=id;
   for(const b of items) {
     const gap=['right','down'].includes(key)?b[u]-a[u]-a[w]:a[u]-b[u]-b[w];
     const overlap=Math.min(a[v]+a[h],b[v]+b[h])-Math.max(a[v],b[v]);
     if(gap < -1e-7 || overlap<1e-7) continue;
-    const score=gap*100+Math.abs(a[v]+a[h]/2-b[v]-b[h]/2);
-    if(score<best){best=score;target=b.pane;}
+    const score=Math.abs(a[v]+a[h]/2-b[v]-b[h]/2);
+    if(gap<nearest-1e-7 || (Math.abs(gap-nearest)<=1e-7 && score<best)){
+      nearest=gap;best=score;target=b.pane;
+    }
   }
   return target;
 }

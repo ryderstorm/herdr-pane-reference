@@ -19,12 +19,14 @@ export default class Picker extends View {
     cx.spawn(async cx=>{
       try {
         const doc=JSON.parse(await readTextFile(home()+'/.local/state/herdr-core/default/docs.json'));
+        if(this.dismissed) return;
         const f=this.origin;
         const tab=doc['herdr-app'].value.spaces.find(s=>s.id===f.space).tabs.find(t=>t.id===f.tab);
         const live=panes().filter(b=>b.tab===f.tab);
         const zoom=live.find(b=>b.zoomed);
         const list=zoom?[{...zoom,x:0,y:0,w:1,h:1}]:boxes(tab.root);
         const items=list.filter(b=>b.terminal && live.some(l=>l.pane===b.pane && l.terminal===b.terminal));
+        if(!zoom && live.some(l=>l.terminal && !items.some(b=>b.pane===l.pane && b.terminal===l.terminal))) throw Error();
         if(!items.some(b=>b.pane===this.selected)||items.length!==list.filter(b=>b.terminal).length) throw Error();
         this.items=items; this.message='';
         for(const e of this.queue) this.act(e,cx);
@@ -34,11 +36,13 @@ export default class Picker extends View {
   }
   act(e,cx) {
     const key=e.key.toLowerCase();
+    if(this.dismissed) return;
+    if(key==='escape'){this.dismissed=true;return closeOverlay(props().overlay);}
     if(this.busy) return;
-    if(key==='escape') return closeOverlay(props().overlay);
     if(!this.items.length){if(this.queue.length<32)this.queue.push(e);return;}
     const dir=({i:'up',j:'left',k:'down',l:'right'})[key]||key;
     if(['up','down','left','right'].includes(dir)) {
+      this.message='';
       this.selected=move(this.items,this.selected,dir);cx.notify();return;
     }
     if(!['enter','return'].includes(key)||e.is_held) return;
@@ -55,8 +59,10 @@ export default class Picker extends View {
         const result=await exec('/bin/sh',['-c',copy,'pane-reference',text],{timeout:3000});
         if(result.code!==0) throw Error();
       } catch {
+        if(this.dismissed) return;
         this.busy=false;this.message='Copy failed. Check wl-copy or xclip. Esc to cancel.';cx.notify();return;
       }
+      if(this.dismissed) return;
       notify({level:'success',title:raw?'Pane ID copied':'Pane reference copied',body:b.terminal,timeout:1600});
       closeOverlay(props().overlay);
     });
