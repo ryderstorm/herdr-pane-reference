@@ -1,8 +1,8 @@
-# Copy Pane Reference
+# Copy Pane ID — Visual Pane Picker
 
-Select another terminal by position and copy its address while keeping your original prompt focused.
+Give an AI coding agent an exact reference to another Herdr Desktop pane without leaving your draft. Press Alt+Shift+P and choose a neighbor. Enter copies the pane ID and terminal ID together to the clipboard. Shift+Enter copies only the pane ID.
 
-![Copy Pane Reference](preview.png)
+![Copy Pane ID — Visual Pane Picker](preview.png)
 
 ## What you see
 
